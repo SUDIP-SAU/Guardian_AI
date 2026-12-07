@@ -136,11 +136,11 @@ Four claims are supported and three are contradicted. After the suggested correc
 
 | Layer | Tools |
 |---|---|
-| Frontend | Next.js 16, React, TypeScript, Tailwind CSS, deployed on Vercel |
-| Backend | Python, FastAPI, REST API, deployed on Render |
-| AI and verification | Gemini-based claim extraction, deterministic rule engine, passage-level evidence matching |
-| Database | PostgreSQL, SQLAlchemy, pgvector |
-| Auth | JWT |
+| Frontend | React 19, Vite, TypeScript, React Router, Tailwind CSS |
+| Backend | Node.js, Express.js, REST API |
+| AI and verification | Gemini-based claim extraction (`@google/genai`), deterministic rule engine, passage-level evidence matching |
+| Database | MongoDB, Mongoose |
+| Auth | JWT + bcryptjs |
 
 <h2><a id="try-it-now"></a><img src="docs/assets/headings/try-it-now.svg" alt="Try it now" width="880"></h2>
 
@@ -160,19 +160,18 @@ No login needed. Open the [public demo](https://guardian-ai-smoky-theta.vercel.a
 <h2><a id="run-it-locally"></a><img src="docs/assets/headings/run-it-locally.svg" alt="Run it locally" width="880"></h2>
 
 <!-- Check these folder names and commands against the repo before publishing. -->
-You need Node 20+ and Python 3.11+. PostgreSQL with pgvector is used in
-production; locally the backend falls back to SQLite automatically when
-`DATABASE_URL` is empty, so no database setup is required for development.
+You need Node.js 20+ and MongoDB 8+ (local `mongod` or MongoDB Atlas).
 
 ```bash
 git clone https://github.com/Varun-men/Guardian_AI.git
 cd Guardian_AI
 
-# backend — install from the repo root, then run as a package
-pip install -r requirements.txt
-uvicorn backend.main:app --reload       # http://localhost:8000
+# backend (Express + MongoDB)
+cd backend
+npm install
+npm run dev                             # http://localhost:8000
 
-# frontend (new terminal)
+# frontend (React + Vite, new terminal)
 cd frontend/guardian-next
 npm install
 npm run dev                             # http://localhost:3000
@@ -180,35 +179,25 @@ npm run dev                             # http://localhost:3000
 
 <h3><a id="setup"></a><img src="docs/assets/headings/setup.svg" alt="Setup" width="880"></h3>
 
-Create a `.env` in the **project root** (next to `requirements.txt`). Git
-ignores it, so never commit it. See `.env.example` for the full list.
+Create a `.env` in the **project root**. Git ignores it, so never commit it. See `.env.example` for the full list.
 
 ```bash
+# MongoDB connection string
+MONGODB_URI=mongodb://127.0.0.1:27017/guardian_ai
+
 # Required: stable signing secret for access tokens.
-# Generate one: python -c "import secrets; print(secrets.token_hex(32))"
+# Generate one: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 # Keep it fixed across deploys or every session is invalidated on restart.
 JWT_SECRET_KEY=…
 
 # Required for AI claim extraction and evidence embeddings.
 GEMINI_API_KEY=…
 
-# Optional: production PostgreSQL (with pgvector). Leave empty for SQLite.
-DATABASE_URL=
-
-# Session lifetimes (defaults shown).
-ACCESS_TOKEN_EXPIRE_MINUTES=15
-REFRESH_TOKEN_EXPIRE_DAYS=30
-
-# Refresh-cookie settings. Defaults (SameSite=None + Secure) work for
-# cross-site deployments like Vercel -> Render.
-REFRESH_COOKIE_SAMESITE=none
-REFRESH_COOKIE_SECURE=
+# Session lifetime in minutes.
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # Comma-separated frontend origins allowed by CORS.
-FRONTEND_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-
-# Optional: run the monitoring scan every N minutes (0 disables).
-MONITORING_INTERVAL_MINUTES=0
+FRONTEND_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173
 ```
 
 <h3><a id="authentication"></a><img src="docs/assets/headings/authentication.svg" alt="Authentication" width="880"></h3>

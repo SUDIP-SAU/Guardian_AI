@@ -1,0 +1,27 @@
+{
+  "company": "Apple",
+  "version": "v1",
+  "last_updated": "2026-11-25",
+  "currency": "USD",
+  "products": [
+    { "name": "iPhone 16", "price": 799, "billing_period": null },
+    { "name": "iPhone 16 Pro", "price": 999, "billing_period": null },
+    { "name": "iPad (A16)", "price": 449, "billing_period": null },
+    { "name": "MacBook Air (M3)", "price": 1099, "billing_period": null },
+    { "name": "Apple Watch Series 10", "price": 399, "billing_period": null },
+    { "name": "AirPods Pro (2nd generation)", "price": 249, "billing_period": null }
+  ],
+  "services": [
+    { "name": "AppleCare+ for iPhone", "price": 149, "billing_period": "year" },
+    { "name": "AppleCare+ monthly", "price": 7.99, "billing_period": "month" },
+    { "name": "iCloud+ 50GB", "price": 0.99, "billing_period": "month" }
+  ],
+  "support": {
+    "warranty_period": "1 year",
+    "applecare_extension": "available",
+    "free_support_period": "1 year after purchase"
+  },
+  "privacy": {
+    "sells_user_data": false
+  }
+}

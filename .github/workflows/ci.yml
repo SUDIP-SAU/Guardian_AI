@@ -1,5 +1,4 @@
-
-name: Guardian AI CI
+name: Guardian AI CI (MERN)
 
 on:
   push:
@@ -11,32 +10,49 @@ jobs:
   backend-tests:
     runs-on: ubuntu-latest
 
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+
     env:
       JWT_SECRET_KEY: guardian-ai-ci-only-test-secret-2026-not-for-production
+      MONGODB_URI: mongodb://127.0.0.1:27017/guardian_ai
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/guardian_ai_test
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
+          node-version: "22"
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install "fastapi[standard]" pytest httpx sqlalchemy psycopg2-binary "python-jose[cryptography]" "pwdlib[argon2]" python-dotenv
-
-      - name: Verify JWT configuration
-        run: |
-          if [ -z "$JWT_SECRET_KEY" ]; then
-            echo "JWT_SECRET_KEY is missing"
-            exit 1
-          else
-            echo "JWT_SECRET_KEY is configured"
-          fi
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
 
       - name: Run backend tests
-        run: |
-          python -m pytest backend/tests -v
+        working-directory: backend
+        run: npm test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        working-directory: frontend/guardian-next
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend/guardian-next
+        run: npm run build
